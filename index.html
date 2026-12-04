@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#7858e8" />
+  <meta name="description" content="Интерактивная игра для запоминания расширений файлов. Соединяй картинки и имена файлов, собирай очки и открывай новые уровни." />
+  <title>Файломикс — игра на сопоставление форматов</title>
+  <style>
+    :root {
+      --ink:#242445; --muted:#77758d; --purple:#7858e8; --purple-dark:#5c3ccf;
+      --purple-pale:#f1edff; --pink:#ff6791; --yellow:#ffcc64; --green:#21b98d;
+      --border:#ece9f8; --shadow:0 12px 40px rgba(58,36,117,.09);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);font-family:ui-rounded,"Avenir Next","Trebuchet MS",system-ui,-apple-system,sans-serif;background:#f8f6ff;min-height:100vh;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 8% 6%,#eee5ff 0,transparent 30%),radial-gradient(circle at 98% 20%,#fff0d4 0,transparent 27%),radial-gradient(circle at 78% 92%,#e0f9f0 0,transparent 26%)}
+    button{font:inherit;cursor:pointer} button:focus-visible,summary:focus-visible{outline:3px solid #f79b39;outline-offset:3px}
+    .shell{max-width:1180px;margin:0 auto;padding:24px 24px 64px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:32px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brandmark{width:48px;height:48px;background:linear-gradient(145deg,#8b75fc,#6643d6);border-radius:16px;box-shadow:0 9px 18px rgba(118,81,224,.22);color:white;display:grid;place-items:center;font-size:26px;font-weight:1000;transform:rotate(-7deg);border:2px solid rgba(255,255,255,.55)}
+    .brandname{font-weight:1000;letter-spacing:-.7px;font-size:20px;line-height:1}
+    .brandsub{color:#9892ad;font-size:12px;font-weight:650;margin-top:5px}
+    .topactions{display:flex;align-items:center;gap:10px}
+    .topbtn{border:1px solid #ebe7f8;border-radius:999px;background:#fff;color:#5d527b;font-weight:800;font-size:13px;padding:11px 16px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 12px rgba(88,64,142,.045)}
+    .topbtn:hover{border-color:#b9aafc;background:#fdfcff}
+    .soundbtn{width:43px;height:43px;padding:0;justify-content:center;font-size:18px}
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px}
+    .heroText{max-width:670px}
+    .eyebrow{display:inline-flex;align-items:center;gap:7px;background:#e9fff7;color:#139872;padding:7px 12px;border-radius:999px;font-weight:950;font-size:11px;letter-spacing:1.05px;text-transform:uppercase;margin-bottom:14px}
+    h1{font-size:clamp(29px,4.7vw,52px);line-height:1.09;letter-spacing:-1.9px;margin:0 0 12px;font-weight:1000}
+    h1 span{color:var(--purple)}
+    .subtitle{font-size:16px;line-height:1.65;color:#726d88;margin:0;max-width:570px}
+    .heroDecor{width:200px;min-width:170px;height:157px;position:relative}
+    .paper{position:absolute;width:94px;height:114px;background:white;border:3px solid #e6deff;border-radius:15px;box-shadow:0 8px 26px rgba(62,42,112,.09);display:flex;align-items:center;justify-content:center;font-size:49px}
+    .paper:nth-child(1){left:18px;top:14px;transform:rotate(-16deg);background:#fff1f4}
+    .paper:nth-child(2){left:88px;top:18px;transform:rotate(15deg);background:#e8fff8}
+    .paper:nth-child(3){left:60px;top:39px;transform:rotate(2deg);background:#f2ecff}
+    .spark{position:absolute;font-size:24px;z-index:5}
+    .spark.one{left:2px;top:2px;color:#ffba45}.spark.two{right:1px;bottom:2px;color:var(--pink)}
+    .overview{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+    .overviewCard{background:white;border:1px solid #eeeafa;border-radius:22px;padding:16px 21px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(72,49,135,.04)}
+    .statIcon{border-radius:16px;width:47px;height:47px;display:grid;place-items:center;font-size:23px;background:#efebff}
+    .overviewCard:nth-child(2) .statIcon{background:#fff1e0}.overviewCard:nth-child(3) .statIcon{background:#e3faf1}
+    .statText{font-size:12px;color:#89859a;font-weight:750;margin-bottom:3px}
+    .statValue{font-size:20px;line-height:1.2;font-weight:1000;letter-spacing:-.5px}
+    .panel{border:1px solid #e8e4f6;border-radius:30px;background:rgba(255,255,255,.97);box-shadow:var(--shadow);overflow:hidden}
+    .panelTop{padding:23px 27px 19px;border-bottom:1px solid #f0edfa;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .roundtag{background:#f2edff;color:#7256d6;padding:6px 11px;font-size:12px;font-weight:950;border-radius:999px;display:inline-block;margin-bottom:7px}
+    .roundname{font-size:22px;font-weight:1000;letter-spacing:-.6px;margin:0}
+    .rounddesc{font-size:13px;color:#848098;margin-top:5px}
+    .counter{font-size:14px;font-weight:900;color:#6b5b95;background:#f5f2ff;padding:11px 15px;border-radius:14px;white-space:nowrap}
+    .levelLabel{display:flex;align-items:center;gap:8px;margin-top:12px;color:#817a98;font-size:12px;font-weight:850;flex-wrap:wrap}
+    .levelLabel select{font:inherit;font-weight:850;background:#f8f6ff;color:#6550b8;border:1px solid #e6dfff;border-radius:10px;padding:8px 10px;max-width:100%;cursor:pointer}
+    .refBody h3{margin:18px 0 5px;color:#63529a;font-size:15px}
+    .progressTrack{height:8px;background:#f2effa;overflow:hidden}
+    .progressFill{height:100%;width:0%;background:linear-gradient(90deg,#8770f6,#ff83a6);border-radius:0 999px 999px 0;transition:width .5s ease}
+    .howto{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:16px 27px 0;font-size:13px;color:#88839d;font-weight:700}
+    .howto b{width:21px;height:21px;border-radius:50%;background:#eee9ff;color:#7154db;display:inline-grid;place-items:center;margin-right:2px}
+    .howto i{font-style:normal;color:#c9c4da;font-size:18px}
+    .gameBoard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:100px;padding:25px 27px 25px;align-items:start}
+    .connectorLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+    .column{display:flex;flex-direction:column;gap:11px;min-width:0;z-index:1;position:relative}
+    .colHeading{font-size:11px;letter-spacing:1.5px;color:#aaa2be;font-weight:1000;text-transform:uppercase;margin:0 0 3px;padding-left:4px;display:flex;align-items:center;gap:8px}
+    .colHeading .dot{width:8px;height:8px;border-radius:50%;background:#836af2}
+    .column:last-child .dot{background:#ff9a6f}
+    .tile{position:relative;min-height:106px;width:100%;border:2px solid #efecf9;border-radius:18px;background:#fff;display:flex;align-items:center;text-align:left;gap:15px;padding:8px 14px;box-shadow:0 3px 0 rgba(87,75,126,.035);transition:transform .19s,border-color .17s,background .17s,box-shadow .17s;min-width:0;color:var(--ink)}
+    .tile:hover:not(:disabled){transform:translateY(-2px);border-color:#d6c9ff;box-shadow:0 7px 20px rgba(81,50,157,.095)}
+    .tile.selected{border-color:#7c61ed;box-shadow:0 0 0 4px #ebe5ff,0 6px 19px rgba(96,65,191,.13);background:#fdfcff;transform:translateY(-1px)}
+    .tile.matched{border-color:#81e0bd;background:#f2fff9;box-shadow:none;cursor:default}
+    .tile.wrong{border-color:#fa7b97;background:#fff1f4;animation:shake .36s ease}
+    .tile:disabled{opacity:1}
+    .tileArtwork{width:115px;height:84px;flex:0 0 115px;border-radius:13px;overflow:hidden;display:grid;place-items:center;min-height:0}
+    .tileArtwork svg{display:block;width:100%;height:100%;min-height:0;max-height:100%;max-width:100%;overflow:hidden}
+    .tileTitle{font-size:16px;font-weight:950;line-height:1.26;letter-spacing:-.2px}
+    .tileHint{font-size:11px;color:#9994aa;margin-top:6px;font-weight:700}
+    .rightTile{min-height:106px;padding:17px 18px;gap:13px}
+    .fileIcon{width:42px;height:50px;flex:0 0 42px;border-radius:12px;background:#f2efff;display:grid;place-items:center;color:#8b74ef}
+    .fileIcon svg{width:26px;height:30px}
+    .filename{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0;font-size:16px;font-weight:950;letter-spacing:-.25px}
+    .filename .stem{overflow-wrap:anywhere}
+    .filename .ext{display:inline-block;color:#704ed2;background:#eee8ff;padding:4px 6px;border-radius:7px;font-weight:1000;font-size:14px}
+    .matched .filename .ext{color:#127e5b;background:#d7f8e9}
+    .tick{position:absolute;right:13px;top:12px;width:22px;height:22px;border-radius:50%;background:#21bf87;color:white;display:none;place-items:center;font-size:13px;font-weight:1000}
+    .matched .tick{display:grid}
+    .message{margin:0 27px 20px;min-height:43px;padding:12px 15px;border-radius:13px;background:#f8f6ff;color:#766a9c;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:850;line-height:1.4}
+    .message.good{color:#168d6b;background:#eafcf4}.message.bad{color:#db5178;background:#fff0f4}
+    .panelFoot{padding:17px 27px 21px;border-top:1px solid #f0edfa;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .hintButton{background:#fff1da;color:#a86a1d;border:1px solid #ffe4ab;border-radius:13px;padding:12px 17px;font-size:13px;font-weight:1000}
+    .hintButton:hover{background:#ffe5bd}
+    .restartButton{background:transparent;color:#847c9d;border:1px solid #e9e5f4;border-radius:13px;padding:12px 16px;font-size:13px;font-weight:900}
+    .restartButton:hover{background:#f6f2ff;color:#634bc4}
+    .footnote{font-size:12px;color:#9992ab;margin-top:19px;text-align:center;line-height:1.6}
+    .refPanel{margin-top:20px;background:#fff;border-radius:22px;border:1px solid #eeeafa;padding:0 22px;box-shadow:0 3px 15px rgba(72,49,135,.035)}
+    .refPanel summary{cursor:pointer;list-style:none;padding:17px 0;font-weight:950;color:#6d579d;display:flex;justify-content:space-between;align-items:center}
+    .refPanel summary::-webkit-details-marker{display:none}
+    .refPanel summary::after{content:'＋';font-size:20px}
+    .refPanel[open] summary::after{content:'−'}
+    .refBody{padding-bottom:18px;color:#726c86;font-size:13px;line-height:1.7}
+    .refGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;margin-top:12px}
+    .refItem{border:1px solid #f0edf7;background:#fdfcff;border-radius:10px;padding:10px 12px}
+    .refItem code{font-size:13px;background:#f0ebff;color:#674ad1;padding:3px 6px;border-radius:5px;font-weight:950}
+    .backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;padding:20px;background:rgba(37,27,73,.57);backdrop-filter:blur(7px)}
+    .backdrop.visible{display:flex}
+    .dialog{position:relative;background:white;width:min(460px,100%);border-radius:28px;padding:30px 32px 32px;box-shadow:0 26px 100px rgba(23,8,70,.2);text-align:center;animation:pop .25s ease both}
+    .dialogArt{width:106px;height:106px;border-radius:30px;background:linear-gradient(135deg,#fff1ad,#ffd0df);display:grid;place-items:center;font-size:62px;margin:0 auto 15px;transform:rotate(-5deg)}
+    .dialog h2{font-size:29px;letter-spacing:-1px;margin:0 0 8px;font-weight:1000}
+    .dialog p{line-height:1.6;color:#817a95;font-size:14px;margin:0 auto 22px;max-width:355px}
+    .dialogStats{display:flex;justify-content:center;gap:24px;margin:0 0 24px}
+    .dialogStats strong{font-size:26px;display:block;color:#6246c7}
+    .dialogStats span{font-size:11px;color:#9992ab;font-weight:800}
+    .nextButton{border:none;background:linear-gradient(120deg,#7e5ef4,#9f70ff);box-shadow:0 9px 20px rgba(111,79,210,.25);border-radius:14px;padding:16px 24px;color:white;font-weight:1000;width:100%;font-size:16px}
+    .nextButton:hover{filter:brightness(1.05)}
+    .confetti{position:fixed;z-index:80;pointer-events:none;width:9px;height:14px;border-radius:2px;top:-20px;animation:fall var(--time) linear forwards}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+    @keyframes fall{to{transform:translate(var(--dx),115vh) rotate(680deg);opacity:.2}}
+    @media(max-width:850px){.heroDecor{display:none}.gameBoard{column-gap:26px;padding:20px 19px}.tile{min-height:94px;padding:7px;gap:7px}.tileArtwork{width:78px;height:70px;flex-basis:78px}.tileTitle{font-size:13px}.tileHint{font-size:10px}.rightTile{padding:10px}.filename{font-size:13px}.filename .ext{font-size:12px}.fileIcon{width:30px;height:40px;flex-basis:30px}.panelTop,.howto,.panelFoot{padding-left:19px;padding-right:19px}.message{margin-left:19px;margin-right:19px}}
+    @media(max-width:560px){.shell{padding:15px 11px 36px}.topbar{margin-bottom:26px}.brandname{font-size:18px}.brandsub{font-size:10px}.brandmark{width:42px;height:42px}.topbtn:not(.soundbtn){padding:10px 12px;font-size:12px}.hero{margin:0 5px 19px}.eyebrow{font-size:10px}h1{font-size:31px;letter-spacing:-1.2px}.subtitle{font-size:13px}.overview{gap:7px}.overviewCard{border-radius:14px;padding:9px 8px;gap:7px}.statIcon{width:30px;height:32px;font-size:16px;border-radius:10px}.statText{font-size:9px}.statValue{font-size:13px}.panel{border-radius:19px}.panelTop{padding:17px 13px}.roundname{font-size:18px}.rounddesc{font-size:11px}.counter{font-size:11px;padding:8px}.howto{font-size:11px;gap:5px;padding:14px 12px 0}.howto b{width:17px;height:17px}.gameBoard{padding:18px 10px;column-gap:10px}.column{gap:8px}.colHeading{font-size:9px;letter-spacing:.7px;min-height:20px}.tile{min-height:95px;border-radius:13px;padding:6px;gap:5px;flex-direction:column;align-items:center;text-align:center;justify-content:center}.tileArtwork{width:100%;height:58px;flex-basis:auto}.tileTitle{font-size:12px}.tileHint{display:none}.rightTile{flex-direction:column;align-items:center;gap:4px;padding:7px 3px}.rightTile .fileIcon{width:25px;height:29px;flex-basis:auto;border-radius:6px}.fileIcon svg{width:20px;height:23px}.filename{font-size:11px;justify-content:center;line-height:1.2;flex-direction:column;gap:1px}.filename .ext{font-size:12px;padding:3px 4px}.tick{right:3px;top:3px;width:18px;height:18px;font-size:10px}.message{margin:0 10px 12px;padding:9px 10px;font-size:11px}.panelFoot{padding:12px 10px;gap:8px}.hintButton,.restartButton{padding:10px 12px;font-size:11px}.refGrid{grid-template-columns:1fr}.footnote{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brandmark" aria-hidden="true">Ф</div><div><div class="brandname">ФАЙЛОМИКС</div><div class="brandsub">56 пар · 8 увлекательных уровней</div></div></div>
+      <div class="topactions"><button class="topbtn" id="rulesBtn" type="button">📚 Памятка</button><button class="topbtn soundbtn" id="soundBtn" type="button" title="Включить звук" aria-label="Включить звук">🔇</button></div>
+    </header>
+    <section class="hero">
+      <div class="heroText"><div class="eyebrow">✦ Учиться — весело</div><h1>Угадай файл <span>по картинке!</span></h1><p class="subtitle">Кликни на картинку слева, а затем найди подходящее имя файла справа. Смотри на <b>расширение после точки</b> и собирай правильные пары! Теперь здесь <b>56 разных расширений</b> — от простых до продвинутых.</p></div>
+      <div class="heroDecor" aria-hidden="true"><div class="paper">🎵</div><div class="paper">🖼️</div><div class="paper">📄</div><div class="spark one">✦</div><div class="spark two">✷</div></div>
+    </section>
+    <section class="overview" aria-label="Статистика игры">
+      <div class="overviewCard"><div class="statIcon">🏅</div><div><div class="statText">Раунд</div><div class="statValue" id="roundStat">1 из 8</div></div></div>
+      <div class="overviewCard"><div class="statIcon">⚡</div><div><div class="statText">Очки</div><div class="statValue" id="pointsStat">0</div></div></div>
+      <div class="overviewCard"><div class="statIcon">✨</div><div><div class="statText">Найдено пар</div><div class="statValue" id="totalStat">0 из 56</div></div></div>
+    </section>
+    <section class="panel" aria-label="Тренажёр на сопоставление">
+      <div class="panelTop"><div><div class="roundtag" id="roundPill">УРОВЕНЬ 01</div><h2 class="roundname" id="roundName">Разминка</h2><div class="rounddesc" id="roundDescription">7 картинок · 7 названий файлов</div><label class="levelLabel" for="levelSelect">Начать с уровня <select id="levelSelect" aria-label="Выбрать уровень тренажёра"></select></label></div><div class="counter" id="roundCounter">0 / 7 ✓</div></div>
+      <div class="progressTrack" role="progressbar" aria-label="Общий прогресс" aria-valuemin="0" aria-valuemax="56" aria-valuenow="0" id="progress"><div class="progressFill" id="progressFill"></div></div>
+      <div class="howto"><span><b>1</b> Выбери картинку</span><i>→</i><span><b>2</b> Выбери имя файла</span><i>→</i><span><b>3</b> Получи баллы!</span></div>
+      <div class="gameBoard" id="gameBoard">
+        <svg class="connectorLayer" id="connectorLayer" aria-hidden="true"></svg>
+        <div class="column" id="imageColumn"><h3 class="colHeading"><span class="dot"></span>Картинки</h3></div>
+        <div class="column" id="fileColumn"><h3 class="colHeading"><span class="dot"></span>Имена файлов</h3></div>
+      </div>
+      <div class="message" id="message" role="status" aria-live="polite">👆 Начни с любой картинки слева!</div>
+      <div class="panelFoot"><button type="button" class="hintButton" id="hintBtn">💡 Дай подсказку</button><button type="button" class="restartButton" id="restartBtn">↻ Начать заново</button></div>
+    </section>
+    <details class="refPanel" id="reference"><summary>📚 Памятка: что означает расширение?</summary>
+      <div class="refBody">Расширение — это часть имени <b>после последней точки</b>. Например, <b>рисунок.png</b> — расширение <b>.png</b>. Ниже — распространённые примеры. <b>Одна и та же задача может решаться файлами разных форматов:</b> рисунок может быть .jpg, .png или .webp. В игре к картинке дана подсказка об особенностях файла.
+      <h3>Из учебного архива</h3>
+      <div class="refGrid">
+        <div class="refItem">📄 <code>.doc</code> <code>.docx</code> <code>.txt</code> — текст</div>
+        <div class="refItem">🖼️ <code>.jpg</code> <code>.png</code> <code>.gif</code> <code>.bmp</code> — изображения</div>
+        <div class="refItem">🎵 <code>.mp3</code> — звук</div>
+        <div class="refItem">🎬 <code>.mp4</code> <code>.mov</code> <code>.avi</code> — видео</div>
+        <div class="refItem">📊 <code>.ppt</code> <code>.pptx</code> — презентации</div>
+        <div class="refItem">🌐 <code>.html</code> — веб-страницы</div>
+        <div class="refItem">⚙️ <code>.exe</code> — запускаемая программа</div>
+      </div>
+      <h3>Дополнительные расширения для тренировки</h3>
+      <div class="refGrid">
+        <div class="refItem">🗎 <code>.pdf</code> <code>.rtf</code> <code>.odt</code> <code>.md</code> <code>.epub</code> — документы и книги</div>
+        <div class="refItem">📷 <code>.jpeg</code> <code>.webp</code> <code>.heic</code> <code>.tiff</code> <code>.svg</code> <code>.psd</code> <code>.ico</code> — графика</div>
+        <div class="refItem">🎼 <code>.wav</code> <code>.ogg</code> <code>.flac</code> <code>.aac</code> <code>.m4a</code> — аудио</div>
+        <div class="refItem">🎞️ <code>.mkv</code> <code>.webm</code> <code>.m4v</code> — видео</div>
+        <div class="refItem">📈 <code>.xlsx</code> <code>.csv</code> <code>.ods</code> — таблицы</div>
+        <div class="refItem">🗜️ <code>.zip</code> <code>.rar</code> <code>.7z</code> <code>.tar</code> <code>.gz</code> — архивы</div>
+        <div class="refItem">🧩 <code>.css</code> <code>.js</code> <code>.htm</code> <code>.json</code> <code>.xml</code> — веб и данные</div>
+        <div class="refItem">💻 <code>.py</code> <code>.sql</code> <code>.sqlite</code> <code>.bat</code> <code>.apk</code> — программы и базы данных</div>
+        <div class="refItem">🎞 <code>.key</code> <code>.odp</code> <code>.ppsx</code> — презентации и показы</div>
+      </div><p>💡 Памятка предназначена для повторения; попробуй сначала решить без неё.</p></div>
+    </details>
+    <p class="footnote">Основа — тема «Файловая система» из учебного архива. Дополнительно включены другие распространённые форматы.<br />Работает без интернета · изображения встроены · можно играть на телефоне и компьютере</p>
+  </main>
+  <div class="backdrop" id="backdrop" role="presentation">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogDesc">
+      <div class="dialogArt" id="dialogArt">🏆</div><h2 id="dialogTitle">Раунд пройден!</h2><p id="dialogDesc">Ты справился!</p>
+      <div class="dialogStats"><div><strong id="dialogPoints">70</strong><span>очков</span></div><div><strong id="dialogErrors">0</strong><span>ошибок</span></div><div><strong id="dialogHints">0</strong><span>подсказок</span></div></div>
+      <button class="nextButton" id="nextBtn" type="button">Следующий раунд →</button>
+    </div>
+  </div>
+  <script>
+  (() => {
+    'use strict';
+    const RAW = [{"name":"Знакомые файлы","desc":"Начни с основных форматов из школьного конспекта","stem":"задание","items":[["docx","document","Документ с текстом","rich"],["jpg","graphic","Фотография","photo"],["mp3","audio","Музыкальная запись","music"],["mp4","video","Видеоролик","screen"],["pptx","presentation","Презентация","slides"],["html","web","Веб-страница","website"],["exe","program","Программа для Windows","app"]]},{"name":"Учёба и творчество","desc":"Тексты, картинки, таблицы и сжатые файлы","stem":"урок","items":[["txt","document","Простой текст","plain"],["png","graphic","Картинка с прозрачностью","transparent"],["wav","audio","Звуковая запись","wave"],["avi","video","Видеофильм","film"],["pdf","pdf","Документ для чтения","reader"],["zip","archive","Архив с файлами","zip"],["xlsx","spreadsheet","Электронная таблица","table"]]},{"name":"Знакомые форматы по-другому","desc":"Другие расширения для тех же задач","stem":"проект","items":[["doc","document","Документ старого формата","rich"],["gif","graphic","Анимированная картинка","animated"],["ogg","audio","Звук в свободном формате","sound"],["mov","video","Видео с камеры","camera"],["ppt","presentation","Презентация старого формата","slides"],["csv","spreadsheet","Таблица с данными","csv"],["apk","mobileapp","Приложение для Android","android"]]},{"name":"Интернет и дизайн","desc":"Веб-страницы, оформление и графика","stem":"сайт","items":[["css","style","Оформление сайта","css"],["svg","graphic","Векторный рисунок","vector"],["js","code","Сценарий страницы","js"],["htm","web","HTML-страница","website"],["json","data","Данные для программы","json"],["webp","graphic","Картинка для сайта","webimage"],["rar","archive","Сжатый архив","rar"]]},{"name":"Медиа и документы","desc":"Фото, звук, видео, книги и презентации","stem":"медиа","items":[["jpeg","graphic","Фотография в JPEG","photo"],["flac","audio","Музыка без потерь","music"],["mkv","video","Видео в контейнере","film"],["key","presentation","Презентация Keynote","slides"],["7z","archive","Сильно сжатый архив","7z"],["epub","ebook","Электронная книга","ebook"],["ods","spreadsheet","Таблица OpenDocument","table"]]},{"name":"Программы и данные","desc":"Чуть сложнее: код, базы данных и архивы","stem":"данные","items":[["py","code","Программа на Python","py"],["xml","data","Структурированные данные","xml"],["sql","code","Запрос к базе данных","sql"],["sqlite","database","Файл базы данных","database"],["tar","archive","Упакованные файлы","tar"],["rtf","document","Текст с оформлением","rich"],["ico","graphic","Значок приложения","icon"]]},{"name":"Продвинутый ученик","desc":"Открытые форматы и новые возможности","stem":"коллекция","items":[["odt","document","Документ OpenDocument","rich"],["tiff","graphic","Скан высокого качества","scan"],["aac","audio","Сжатая аудиозапись","sound"],["webm","video","Видео для интернета","screen"],["odp","presentation","Презентация OpenDocument","slides"],["gz","archive","Сжатый файл GZIP","gz"],["md","note","Заметка Markdown","markdown"]]},{"name":"Финальный вызов","desc":"Редкие форматы для тех, кто готов к большему","stem":"финал","items":[["bmp","graphic","Пиксельный рисунок","pixel"],["heic","graphic","Фото со смартфона","phonephoto"],["m4a","audio","Аудиофайл","sound"],["m4v","video","Видеофайл Apple","camera"],["ppsx","presentation","Показ слайдов","slides"],["psd","graphic","Рисунок со слоями","layered"],["bat","code","Командный сценарий Windows","bat"]]}];
+    const rounds = RAW.map((r,ri)=>({...r,items:r.items.map(([ext,kind,label,variant])=>({id:'r'+ri+'_'+ext,ext,kind,label,variant,hint:description(ext,kind)}))}));
+    function description(ext,kind){
+      const hints={pdf:'Его удобно читать и печатать: страницы сохраняют свой вид.',spreadsheet:'Содержит ячейки, строки и столбцы.',archive:'Объединяет файлы или сжимает данные.',ebook:'Формат электронной книги для чтения.',mobileapp:'Пакет для установки приложения на Android.',code:'Содержит команды или программный код.',data:'Содержит данные, организованные для программ.',database:'Хранит записи базы данных.',style:'Описывает, как выглядит веб-страница.',note:'Обычный текст с простой разметкой.',graphic:'Графический файл с изображением.',document:'Хранит текст и, возможно, его оформление.',audio:'В нём хранится звук.',video:'Хранит движущееся изображение.',presentation:'Содержит слайды для показа.',web:'Содержит разметку веб-страницы.',program:'Компьютер может выполнять этот файл как программу.'};
+      return hints[kind]||'Посмотри, для чего нужен этот файл.';
+    }
+    const $ = id=>document.getElementById(id);
+    const app = {round:0,startRound:0,chosenImage:null,chosenFile:null,found:new Set(),points:0,wrong:0,hints:0,allFound:0,locked:false,sound:false,roundBegin:{points:0,wrong:0,hints:0},domImages:new Map(),domFiles:new Map()};
+    function randomize(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+    function fileSvg(){return `<svg viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 2.5h11l7 7V32H7a3 3 0 0 1-3-3V5.5a3 3 0 0 1 3-3z" fill="#DDD4FF" stroke="#9B87EB" stroke-width="1.7"/><path d="M18 3v7h7" stroke="#9B87EB" stroke-width="1.7"/><path d="M9 17h12M9 22h12M9 27h8" stroke="#8B72DB" stroke-width="2.3" stroke-linecap="round"/></svg>`}
+    function visualCard(kind,variant){
+      const defs={
+        pdf:['#FCE8E7','#F06570','PDF','<path d="M52 93q22-23 42-1q18 17 42-8" stroke="#F77A83" stroke-width="6" fill="none" stroke-linecap="round"/>'],
+        spreadsheet:['#E0F7E9','#24A977','XLS','<path d="M48 54h120v56H48zM48 73h120M48 92h120M88 54v56M128 54v56" stroke="#70D9AE" stroke-width="4"/>'],
+        archive:['#FFF0D8','#E6A541','ZIP','<rect x="59" y="60" width="106" height="50" rx="8" fill="#FFD481"/><path d="M112 42v53M104 53h16M104 66h16M104 79h16" stroke="#A96D26" stroke-width="5"/>'],
+        ebook:['#EBE2FF','#9576E5','BOOK','<path d="M48 49q30-8 59 12v54q-29-20-59-12zM107 61q29-20 60-12v54q-30-8-60 12z" fill="#B69CF9" stroke="#7659BC" stroke-width="3"/>'],
+        mobileapp:['#E0FAE8','#3FB98B','APP','<rect x="83" y="37" width="54" height="82" rx="11" fill="#48C5A4"/><rect x="89" y="46" width="42" height="63" rx="5" fill="white"/><path d="M99 68h21M99 81h21" stroke="#6BCDB2" stroke-width="7"/>'],
+        code:['#E5E8FF','#8776EB',variant.toUpperCase(),'<path d="M78 64l-16 15 16 15M142 64l16 15-16 15M124 59l-20 43" stroke="#9185F9" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>'],
+        data:['#E2F8FF','#43B2D3',variant.toUpperCase(),'<path d="M82 61q-15 0-15 15q0 12-10 12q10 0 10 12q0 15 15 15M139 61q15 0 15 15q0 12 10 12q-10 0-10 12q0 15-15 15" fill="none" stroke="#57C6DB" stroke-width="5"/><rect x="99" y="72" width="23" height="5" rx="2.5" fill="#57C6DB"/><rect x="99" y="87" width="23" height="5" rx="2.5" fill="#57C6DB"/>'],
+        database:['#FDE4EE','#D76B9C','DB','<ellipse cx="110" cy="61" rx="50" ry="15" fill="#F9A1BF" stroke="#C96791" stroke-width="4"/><path d="M60 61v42q50 29 100 0V61" fill="#F8B5C9" stroke="#C96791" stroke-width="4"/><path d="M60 81q50 29 100 0" stroke="#C96791" stroke-width="3" fill="none"/>'],
+        style:['#FEF1DB','#E8B262','CSS','<rect x="55" y="53" width="110" height="56" rx="10" fill="#FFDB96"/><circle cx="84" cy="78" r="10" fill="#FF8FA8"/><rect x="103" y="67" width="40" height="7" rx="3" fill="white"/><rect x="103" y="82" width="30" height="7" rx="3" fill="white"/>'],
+        note:['#E8F4FE','#5F9ED4','MD','<path d="M60 62l12 30 12-30 12 30 12-30M123 62v30m0 0l-10-10m10 10l10-10" stroke="#6B9EEA" stroke-width="7" stroke-linecap="round" fill="none"/>'],
+        vector:['#E7FAF3','#35C49C','SVG','<path d="M65 102l26-51 26 40 22-26 20 37z" fill="#67DFC0" stroke="#269C84" stroke-width="3"/><g fill="#FFF"><circle cx="65" cy="102" r="5"/><circle cx="91" cy="51" r="5"/><circle cx="117" cy="91" r="5"/><circle cx="139" cy="65" r="5"/><circle cx="159" cy="102" r="5"/></g>'],
+        icon:['#E3F8FF','#67B0E8','ICO','<rect x="72" y="48" width="78" height="66" rx="17" fill="#8BD9F7"/><path d="M112 58l12 26 27 3-20 18 5 26-24-14-24 14 5-26-20-18 27-3z" transform="translate(0,-8) scale(1,.92)" fill="#FFC15E"/>'],
+        phonephoto:['#EAF4FF','#91A7F2','HEIC','<rect x="79" y="35" width="62" height="88" rx="14" fill="#4C5F8E"/><rect x="85" y="45" width="50" height="66" rx="7" fill="#DFF2FF"/><circle cx="123" cy="61" r="8" fill="#FFD47B"/><path d="M86 100l18-26 14 18 10-10 7 12v17H86z" fill="#62C4B0"/>'],
+        scan:['#E9F0FF','#7697DC','TIFF','<rect x="59" y="53" width="105" height="64" rx="6" fill="#FFFFFF" stroke="#86AAE8" stroke-width="3"/><rect x="59" y="43" width="105" height="19" rx="5" fill="#8FB2F8"/><path d="M76 78h65M76 88h60M76 98h46" stroke="#B6C5E8" stroke-width="5" stroke-linecap="round"/>'],
+        layered:['#EFE8FF','#9271CF','PSD','<rect x="71" y="55" width="71" height="51" rx="7" fill="#BAA7E9" transform="rotate(-10 105 80)"/><rect x="82" y="44" width="71" height="51" rx="7" fill="#FFC97E" transform="rotate(7 117 70)"/><rect x="78" y="52" width="71" height="51" rx="7" fill="#73DCC9"/><circle cx="114" cy="75" r="15" fill="#FFFFFF" opacity=".8"/>']
+      };
+      const [bg,fg,mark,art]=defs[kind]||defs.code;
+      return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 220 145"><rect width="220" height="145" rx="24" fill="${bg}"/><circle cx="30" cy="26" r="21" fill="${fg}" opacity=".14"/><circle cx="192" cy="119" r="29" fill="${fg}" opacity=".2"/><rect x="35" y="24" width="150" height="107" rx="17" fill="white" stroke="${fg}" stroke-width="2"/><text x="110" y="46" text-anchor="middle" fill="${fg}" font-size="16" font-weight="800" font-family="Arial,sans-serif">${mark}</text>${art}</svg>`;
+    }
+    function picture(kind,variant){
+      if(['pdf','spreadsheet','archive','ebook','mobileapp','code','data','database','style','note'].includes(kind))return visualCard(kind,variant);
+      if(kind==='graphic' && ['vector','icon','scan','phonephoto','layered'].includes(variant))return visualCard(variant,variant);
+      const head = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" viewBox="0 0 220 145" fill="none">`;
+      const tail = `</svg>`;
+      let a='';
+      if(kind==='document'){
+        const plain=variant==='plain';
+        a=`<rect width="220" height="145" rx="24" fill="#DFE9FF"/><circle cx="28" cy="26" r="17" fill="#B8CFFF"/><circle cx="202" cy="119" r="29" fill="#C0D4FF"/><g transform="rotate(-8 105 74)"><rect x="67" y="10" width="106" height="128" rx="12" fill="#9DB5EF" opacity=".55"/><rect x="59" y="7" width="106" height="128" rx="12" fill="white"/><path d="M135 7v24h30" fill="#D3E5FF"/><path d="M135 7l30 24" stroke="#D3E5FF" stroke-width="1"/><rect x="76" y="41" width="58" height="10" rx="5" fill="#6F8FF3"/>${plain?'<rect x="76" y="59" width="72" height="4" rx="2" fill="#A5A9C6"/>':'<rect x="76" y="59" width="57" height="5" rx="2.5" fill="#8EC8FA"/>'}<rect x="76" y="72" width="70" height="5" rx="2.5" fill="#CAD3EF"/><rect x="76" y="85" width="60" height="5" rx="2.5" fill="#CAD3EF"/><rect x="76" y="98" width="69" height="5" rx="2.5" fill="#CAD3EF"/><rect x="76" y="111" width="40" height="5" rx="2.5" fill="#CAD3EF"/></g><path d="M38 104l9-10 9 10-9 10z" fill="#FFBB70"/>`;
+      } else if(kind==='graphic'){
+        let inner='';
+        if(variant==='transparent')inner=`<rect x="48" y="28" width="132" height="92" rx="11" fill="#F2F4FF"/><g opacity=".55" fill="#D5DAEF"><path d="M49 29h19v18H49zM87 29h19v18H87zM125 29h19v18h-19zM163 29h16v18h-16zM68 47h19v18H68zM106 47h19v18h-19zM144 47h19v18h-19zM49 65h19v18H49zM87 65h19v18H87zM125 65h19v18h-19zM163 65h16v18h-16zM68 83h19v18H68zM106 83h19v18h-19zM144 83h19v18h-19z"/></g><path d="M115 39l12 28 31 2-23 20 8 30-28-17-27 17 7-30-23-20 31-2z" fill="#FFC958" stroke="#FF9A4B" stroke-width="3"/>`;
+        else if(variant==='pixel')inner=`<rect x="45" y="25" width="139" height="99" rx="7" fill="#E7FCF7"/><g shape-rendering="crispEdges"><path d="M60 102h112v17H60z" fill="#5FC89A"/><path d="M60 88h28v14H60zM88 75h28v27H88zM116 88h56v14h-56z" fill="#36AD90"/><path d="M94 41h14v14H94zM108 41h14v14h-14zM94 55h28v14H94z" fill="#FFCC66"/><path d="M143 55h14v14h-14zM129 69h28v14h-28z" fill="#FF809D"/><path d="M76 69h14v14H76z" fill="#A09AF5"/></g>`;
+        else if(variant==='animated')inner=`<rect x="44" y="24" width="139" height="99" rx="9" fill="#FFF2D7"/><circle cx="106" cy="75" r="29" fill="#FFBB56"/><path d="M105 46l10 19 21 3-16 15 4 22-19-10-19 10 4-22-16-15 21-3z" fill="#FF739C"/><path d="M57 44l-9-5M55 59l-12-1M163 47l11-6M164 61l12 1" stroke="#AD72F1" stroke-width="5" stroke-linecap="round"/>`;
+        else inner=`<rect x="45" y="25" width="140" height="100" rx="9" fill="#DDF9FD"/><circle cx="152" cy="50" r="15" fill="#FFD06E"/><path d="M47 105l43-43 35 36 25-22 33 31v17H47z" fill="#63D6AE"/><path d="M47 122l46-39 33 22 17-11 39 29z" fill="#36AF9B"/><path d="M74 94l17-16 8 8" stroke="#EAFDFA" stroke-width="3"/>`;
+        a=`<rect width="220" height="145" rx="24" fill="#DBF9EA"/><circle cx="195" cy="25" r="17" fill="#B0F0D8"/><rect x="38" y="16" width="152" height="117" rx="16" fill="#9EE1C8"/><rect x="41" y="20" width="148" height="110" rx="13" fill="white"/>${inner}<path d="M23 36l7-9 7 9-7 9z" fill="#FFD278"/>`;
+      } else if(kind==='audio'){
+        a=`<rect width="220" height="145" rx="24" fill="#F0E2FF"/><circle cx="175" cy="34" r="27" fill="#DDC6FF"/><circle cx="38" cy="112" r="24" fill="#DDC6FF"/><path d="M74 82V69c0-34 25-52 46-52s46 18 46 52v13" stroke="#8C6AEF" stroke-width="16" stroke-linecap="round"/><rect x="59" y="68" width="32" height="55" rx="15" fill="#7A57DA"/><rect x="145" y="68" width="32" height="55" rx="15" fill="#7A57DA"/><rect x="67" y="76" width="15" height="39" rx="7" fill="#C8B2FF"/><rect x="154" y="76" width="15" height="39" rx="7" fill="#C8B2FF"/><path d="M102 91v-18l20-5v21" stroke="#FF8BAD" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="97" cy="94" rx="10" ry="6" fill="#FF8BAD"/><ellipse cx="117" cy="91" rx="10" ry="6" fill="#FF8BAD"/><path d="M31 49h17M35 39v20M185 102h14" stroke="#C69FFF" stroke-width="4" stroke-linecap="round"/>`;
+      } else if(kind==='video'){
+        a=`<rect width="220" height="145" rx="24" fill="#FFE8DC"/><circle cx="31" cy="110" r="22" fill="#FFD3BD"/><circle cx="183" cy="34" r="27" fill="#FFD1BC"/><rect x="40" y="35" width="142" height="91" rx="12" fill="#3F3C63"/><rect x="47" y="45" width="128" height="73" rx="7" fill="#FF997B"/><circle cx="110" cy="81" r="29" fill="white" opacity=".95"/><path d="M102 65l23 16-23 16z" fill="#FF7B66"/><path d="M42 30l132-14 4 28-132 13z" fill="#3D3B5D"/><path d="M49 29l17-2 14 19-17 2zM93 25l17-2 14 19-17 2zM137 20l17-2 14 19-17 2z" fill="white"/>`;
+      } else if(kind==='presentation'){
+        a=`<rect width="220" height="145" rx="24" fill="#FFF0D5"/><circle cx="182" cy="29" r="25" fill="#FFE1AC"/><path d="M109 116v19M78 135h62" stroke="#D68E53" stroke-width="7" stroke-linecap="round"/><rect x="33" y="19" width="153" height="100" rx="13" fill="#F5B977"/><rect x="39" y="24" width="141" height="90" rx="10" fill="white"/><rect x="53" y="38" width="65" height="8" rx="4" fill="#F4B35E"/><rect x="53" y="53" width="54" height="5" rx="2.5" fill="#E8E2DA"/><rect x="53" y="64" width="48" height="5" rx="2.5" fill="#E8E2DA"/><rect x="53" y="75" width="43" height="5" rx="2.5" fill="#E8E2DA"/><circle cx="144" cy="75" r="26" fill="#FFCF78"/><path d="M144 49a26 26 0 0 1 26 26h-26z" fill="#FF866E"/><path d="M144 75l-18 18a26 26 0 0 1 18-44z" fill="#8D7CF5"/>`;
+      } else if(kind==='web'){
+        a=`<rect width="220" height="145" rx="24" fill="#DDF6FE"/><circle cx="28" cy="118" r="22" fill="#BFEAF9"/><rect x="27" y="22" width="166" height="105" rx="15" fill="#92DCEB"/><rect x="32" y="18" width="161" height="103" rx="13" fill="white"/><path d="M32 31q0-13 13-13h135q13 0 13 13v15H32z" fill="#7BD0E8"/><circle cx="47" cy="34" r="4" fill="white"/><circle cx="60" cy="34" r="4" fill="white"/><circle cx="73" cy="34" r="4" fill="white"/><rect x="86" y="28" width="92" height="11" rx="5" fill="#D0F4FA"/><rect x="48" y="58" width="70" height="47" rx="8" fill="#F9CC78"/><circle cx="99" cy="71" r="9" fill="#FFF0BA"/><path d="M48 95l22-22 18 15 12-10 18 17v10H48z" fill="#57C6A7"/><rect x="129" y="59" width="45" height="8" rx="4" fill="#8ED8EB"/><rect x="129" y="74" width="38" height="5" rx="2.5" fill="#DEEDF3"/><rect x="129" y="85" width="42" height="5" rx="2.5" fill="#DEEDF3"/><rect x="129" y="96" width="30" height="5" rx="2.5" fill="#DEEDF3"/>`;
+      } else {
+        a=`<rect width="220" height="145" rx="24" fill="#FFE2EE"/><circle cx="184" cy="34" r="30" fill="#FFC9DB"/><rect x="36" y="22" width="151" height="110" rx="17" fill="#F2AFC7"/><rect x="39" y="18" width="151" height="108" rx="15" fill="#51457D"/><path d="M39 32q0-14 15-14h121q15 0 15 14v15H39z" fill="#7565A5"/><circle cx="55" cy="33" r="4" fill="#FFC18D"/><circle cx="69" cy="33" r="4" fill="#FFD977"/><circle cx="83" cy="33" r="4" fill="#97EAD4"/><path d="M85 65l-17 17 17 17M142 65l17 17-17 17M122 60l-18 44" stroke="#B9FFE2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="106" r="10" fill="#FFB5D2"/>`;
+      }
+      return head+a+tail;
+    }
+    function say(text,kind=''){let el=$('message');el.textContent=text;el.className='message '+kind}
+    function sound(kind){if(!app.sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();let osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';osc.frequency.setValueAtTime(kind==='bad'?220:590,ac.currentTime);if(kind!=='bad')osc.frequency.exponentialRampToValueAtTime(810,ac.currentTime+.12);gain.gain.setValueAtTime(.08,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.20);osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.21);setTimeout(()=>ac.close(),450)}catch(e){}}
+    function populate(){
+      const r=rounds[app.round];app.chosenImage=app.chosenFile=null;app.found.clear();app.locked=false;app.domImages.clear();app.domFiles.clear();app.roundBegin={points:app.points,wrong:app.wrong,hints:app.hints};
+      $('roundStat').textContent=`${app.round+1} из ${rounds.length}`;
+      $('levelSelect').value=String(app.startRound);$('roundPill').textContent=`УРОВЕНЬ ${String(app.round+1).padStart(2,'0')}`;$('roundName').textContent=r.name;$('roundDescription').textContent=r.desc;
+      const iCol=$('imageColumn'),fCol=$('fileColumn');iCol.innerHTML='<h3 class="colHeading"><span class="dot"></span>Картинки</h3>';fCol.innerHTML='<h3 class="colHeading"><span class="dot"></span>Имена файлов</h3>';
+      for(const item of randomize(r.items)){
+        const b=document.createElement('button');b.type='button';b.className='tile imageTile';b.dataset.id=item.id;b.setAttribute('aria-label','Картинка: '+item.label);
+        b.innerHTML=`<div class="tileArtwork">${picture(item.kind,item.variant)}</div><div><div class="tileTitle">${item.label}</div><div class="tileHint">Выбрать картинку</div></div><span class="tick">✓</span>`;
+        b.addEventListener('click',()=>select('image',item.id));iCol.appendChild(b);app.domImages.set(item.id,b);
+      }
+      for(const item of randomize(r.items)){
+        const b=document.createElement('button');b.type='button';b.className='tile rightTile';b.dataset.id=item.id;b.setAttribute('aria-label','Имя файла '+r.stem+'.'+item.ext);
+        b.innerHTML=`<div class="fileIcon">${fileSvg()}</div><div class="filename"><span class="stem">${r.stem}</span><span class="ext">.${item.ext}</span></div><span class="tick">✓</span>`;
+        b.addEventListener('click',()=>select('file',item.id));fCol.appendChild(b);app.domFiles.set(item.id,b);
+      }
+      $('connectorLayer').replaceChildren();say('👆 Начни с любой картинки слева!');refresh();
+    }
+    function select(side,id){
+      if(app.locked||app.found.has(id))return;
+      const key=side==='image'?'chosenImage':'chosenFile', map=side==='image'?app.domImages:app.domFiles;
+      const old=app[key];if(old!==null)map.get(old)?.classList.remove('selected');app[key]=old===id?null:id;
+      if(app[key])map.get(id)?.classList.add('selected');
+      if(app.chosenImage && app.chosenFile)resolve();
+      else if(app.chosenImage)say('Отлично! Теперь найди подходящее расширение справа.','');
+      else if(app.chosenFile)say('Теперь выбери картинку слева, которая подходит этому файлу.','');
+      else say('👆 Начни с любой картинки слева!');
+    }
+    function resolve(){
+      const a=app.chosenImage,b=app.chosenFile;app.locked=true;const elA=app.domImages.get(a),elB=app.domFiles.get(b);
+      if(a===b){
+        elA.classList.remove('selected');elB.classList.remove('selected');elA.classList.add('matched');elB.classList.add('matched');elA.disabled=true;elB.disabled=true;
+        app.found.add(a);app.points+=10;app.allFound+=1;app.chosenImage=app.chosenFile=null;app.locked=false;
+        sound('good');say('🌟 Верно! Отличная пара!','good');refresh();drawConnectors();
+        if(app.found.size===rounds[app.round].items.length)setTimeout(()=>finishRound(),680);
+      } else {
+        elA.classList.add('wrong');elB.classList.add('wrong');app.wrong++;app.points=Math.max(0,app.points-2);sound('bad');refresh();say('🔁 Пока не совпало. Посмотри на буквы после точки и попробуй снова.','bad');
+        setTimeout(()=>{elA.classList.remove('selected','wrong');elB.classList.remove('selected','wrong');app.chosenImage=app.chosenFile=null;app.locked=false},680);
+      }
+    }
+    function refresh(){
+      const max=rounds.slice(app.startRound).reduce((n,r)=>n+r.items.length,0);
+      $('pointsStat').textContent=app.points;
+      $('totalStat').textContent=`${app.allFound} из ${max}`;
+      $('roundCounter').textContent=`${app.found.size} / ${rounds[app.round].items.length} ✓`;
+      $('progressFill').style.width=`${100*app.allFound/max}%`;
+      $('progress').setAttribute('aria-valuemax',String(max));
+      $('progress').setAttribute('aria-valuenow',String(app.allFound));
+    }
+    function drawConnectors(){
+      const board=$('gameBoard').getBoundingClientRect(),svg=$('connectorLayer');svg.setAttribute('viewBox',`0 0 ${board.width} ${board.height}`);svg.replaceChildren();
+      for(const id of app.found){
+        const l=app.domImages.get(id).getBoundingClientRect(),r=app.domFiles.get(id).getBoundingClientRect();
+        const x1=l.right-board.left+2,y1=l.top+l.height/2-board.top,x2=r.left-board.left-2,y2=r.top+r.height/2-board.top;
+        const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d',`M${x1} ${y1} C${x1+25} ${y1} ${x2-25} ${y2} ${x2} ${y2}`);
+        path.setAttribute('fill','none');path.setAttribute('stroke','#39c69c');path.setAttribute('stroke-width','3.5');path.setAttribute('stroke-linecap','round');path.setAttribute('opacity','.78');svg.appendChild(path);
+      }
+    }
+    let nextMode='next';
+    function finishRound(){
+      const last=app.round===rounds.length-1;
+      nextMode=last?'restart':'next';
+      $('dialogArt').textContent=last?'🏆':'🎉';
+      $('dialogTitle').textContent=last?'Все уровни пройдены!':'Раунд пройден!';
+      let roundPoints=app.points-app.roundBegin.points;
+      $('dialogDesc').textContent=last?'Ты отличаешь разные форматы файлов. Так держать!':'Все 7 пар найдены! Продолжай — впереди ещё больше расширений.';
+      $('dialogPoints').textContent=last?app.points:roundPoints;
+      $('dialogErrors').textContent=last?app.wrong:app.wrong-app.roundBegin.wrong;
+      $('dialogHints').textContent=last?app.hints:app.hints-app.roundBegin.hints;
+      $('nextBtn').textContent=last?'↻ Сыграть ещё раз':'Следующий раунд →';
+      $('backdrop').classList.add('visible');$('backdrop').setAttribute('aria-hidden','false');$('nextBtn').focus();confetti();
+      if(last){try{let best=Number(localStorage.getItem('filemix-best')||0);if(app.points>best)localStorage.setItem('filemix-best',String(app.points))}catch(e){}}
+    }
+    function confetti(){
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const colors=['#8c6df4','#ff83a6','#ffd26b','#49d6aa','#7fcbff'];
+      for(let i=0;i<60;i++){
+        let c=document.createElement('div');c.className='confetti';c.style.left=(Math.random()*100)+'vw';c.style.background=colors[i%colors.length];c.style.setProperty('--dx',(Math.random()*240-120)+'px');c.style.setProperty('--time',(2+Math.random()*1.5)+'s');c.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4400);
+      }
+    }
+    function reset(){
+      app.round=app.startRound;app.points=0;app.wrong=0;app.hints=0;app.allFound=0;app.locked=false;
+      $('backdrop').classList.remove('visible');$('backdrop').setAttribute('aria-hidden','true');populate();window.scrollTo({top:0,behavior:'smooth'});
+    }
+    const levelSelect=$('levelSelect');
+    rounds.forEach((r,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1}. ${r.name}`;levelSelect.append(option)});
+    levelSelect.addEventListener('change',()=>{app.startRound=Number(levelSelect.value);reset()});
+    $('nextBtn').addEventListener('click',()=>{
+      $('backdrop').classList.remove('visible');$('backdrop').setAttribute('aria-hidden','true');
+      if(nextMode==='restart'){reset();return}app.round++;populate();document.querySelector('.panel').scrollIntoView({block:'start',behavior:'smooth'});
+    });
+    $('restartBtn').addEventListener('click',reset);
+    $('hintBtn').addEventListener('click',()=>{
+      if(app.locked)return;
+      if(!app.chosenImage){say('💡 Сначала выбери картинку слева — тогда я смогу подсказать.');return}
+      const item=rounds[app.round].items.find(x=>x.id===app.chosenImage);
+      app.hints++;app.points=Math.max(0,app.points-3);refresh();say('💡 '+item.hint+' Подходящее расширение: .'+item.ext);
+    });
+    $('rulesBtn').addEventListener('click',()=>{$('reference').open=true;$('reference').scrollIntoView({behavior:'smooth',block:'center'})});
+    $('soundBtn').addEventListener('click',()=>{app.sound=!app.sound;const b=$('soundBtn');b.textContent=app.sound?'🔊':'🔇';b.title=app.sound?'Выключить звук':'Включить звук';b.setAttribute('aria-label',b.title);if(app.sound)sound('good')});
+    window.addEventListener('resize',()=>{if(app.found.size)drawConnectors()});
+    populate();
+  })();
+  </script>
+</body>
+</html>
